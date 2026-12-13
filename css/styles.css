@@ -1,0 +1,552 @@
+/* CLOUD DYNASTY × AIRAWARE Design Tokens */
+:root {
+  --cd-black: #030509;
+  --cd-midnight: #080F1D;
+  --cd-surface: #101827;
+  --cd-surface-2: #161f2e;
+  --cd-ivory: #F4F3EF;
+  --cd-muted: #929CAB;
+  --cd-silver: #D9E0E8;
+  --cd-platinum: #AAB7C8;
+  --cd-gold: #C8A96B;
+  --cd-blue: #315D91;
+  --cd-violet: #6550A0;
+  --cd-border: #252F3D;
+  --cd-radius: 14px;
+  --cd-transition: 400ms ease;
+  --cd-shadow: 0 20px 60px #00000055;
+
+  --aqi-good: #4ade80;
+  --aqi-moderate: #facc15;
+  --aqi-us: #fb923c;
+  --aqi-unhealthy: #f87171;
+  --aqi-very: #c084fc;
+  --aqi-hazardous: #e11d48;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Manrope", system-ui, sans-serif;
+  background: var(--cd-black);
+  color: var(--cd-ivory);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.cd-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* HEADER */
+.cd-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(3, 5, 9, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--cd-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cd-gold), var(--cd-violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--cd-black);
+}
+
+.brand-name {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: block;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--cd-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cd-nav {
+  display: flex;
+  gap: 28px;
+}
+
+.cd-nav a {
+  color: var(--cd-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color var(--cd-transition);
+}
+
+.cd-nav a:hover,
+.cd-nav a.active {
+  color: var(--cd-gold);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cd-btn-primary {
+  background: linear-gradient(135deg, var(--cd-gold), #a88b4a);
+  color: var(--cd-black);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.cd-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(200, 169, 107, 0.25);
+}
+
+.cd-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--cd-border);
+  color: var(--cd-silver);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* HERO */
+.hero {
+  padding: 80px 0 60px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(49, 93, 145, 0.25), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(101, 80, 160, 0.12), transparent);
+}
+
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--cd-gold);
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(48px, 8vw, 88px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  background: linear-gradient(90deg, var(--cd-ivory), var(--cd-silver));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-tagline {
+  font-size: 20px;
+  color: var(--cd-platinum);
+  margin-bottom: 16px;
+}
+
+.hero-desc {
+  max-width: 640px;
+  color: var(--cd-muted);
+  margin-bottom: 40px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  padding: 20px;
+}
+
+.stat-value {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--cd-gold);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--cd-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* SECTIONS */
+.section {
+  padding: 72px 0;
+  border-top: 1px solid var(--cd-border);
+}
+
+.section-header {
+  margin-bottom: 32px;
+}
+
+.section-header h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 36px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.section-header p {
+  color: var(--cd-muted);
+  max-width: 640px;
+}
+
+/* SEARCH */
+.search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  max-width: 720px;
+}
+
+.search-bar input {
+  flex: 1;
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--cd-ivory);
+  font-size: 15px;
+  outline: none;
+  transition: border-color var(--cd-transition);
+}
+
+.search-bar input:focus {
+  border-color: var(--cd-gold);
+}
+
+.current-panel {
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  padding: 28px;
+}
+
+.current-panel.hidden {
+  display: none;
+}
+
+.current-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.aqi-display {
+  text-align: center;
+}
+
+.aqi-value {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.aqi-label {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--cd-muted);
+  margin: 4px 0;
+}
+
+.aqi-category {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pollutant-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.pollutant-card {
+  background: var(--cd-surface-2);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.pollutant-card .name {
+  font-size: 11px;
+  color: var(--cd-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pollutant-card .value {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+
+.pollutant-card .unit {
+  font-size: 11px;
+  color: var(--cd-muted);
+}
+
+.data-source {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--cd-muted);
+  font-family: "IBM Plex Mono", monospace;
+}
+
+/* MAP */
+.map-container {
+  height: 480px;
+  border-radius: var(--cd-radius);
+  border: 1px solid var(--cd-border);
+  overflow: hidden;
+  background: var(--cd-midnight);
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--cd-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.good { background: var(--aqi-good); }
+.dot.moderate { background: var(--aqi-moderate); }
+.dot.unhealthy-s { background: var(--aqi-us); }
+.dot.unhealthy { background: var(--aqi-unhealthy); }
+.dot.very { background: var(--aqi-very); }
+
+/* CHART */
+.chart-wrapper {
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  padding: 24px;
+}
+
+.chart-meta {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--cd-muted);
+}
+
+/* API */
+.api-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.api-card {
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  padding: 24px;
+}
+
+.api-card h3 {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+  color: var(--cd-gold);
+  margin-bottom: 10px;
+}
+
+.api-card p {
+  font-size: 14px;
+  color: var(--cd-muted);
+  margin-bottom: 14px;
+}
+
+.api-card code {
+  display: block;
+  background: var(--cd-black);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--cd-silver);
+  overflow-x: auto;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.note {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--cd-muted);
+}
+
+/* ABOUT */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.about-grid h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: var(--cd-gold);
+}
+
+.about-grid p {
+  color: var(--cd-muted);
+  font-size: 14px;
+}
+
+.manifesto {
+  text-align: center;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  font-style: italic;
+  color: var(--cd-silver);
+  padding: 40px 20px;
+  border-top: 1px solid var(--cd-border);
+  border-bottom: 1px solid var(--cd-border);
+}
+
+.manifesto span {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-style: normal;
+  font-family: "Manrope", sans-serif;
+  color: var(--cd-muted);
+  letter-spacing: 0.1em;
+}
+
+/* FOOTER */
+.cd-footer {
+  padding: 60px 0 40px;
+  border-top: 1px solid var(--cd-border);
+  background: var(--cd-midnight);
+}
+
+.footer-brand .footer-logo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.footer-brand p {
+  color: var(--cd-muted);
+  font-size: 14px;
+}
+
+.footer-brand .small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.footer-meta {
+  margin-top: 32px;
+  font-size: 12px;
+  color: var(--cd-muted);
+  line-height: 1.8;
+}
+
+/* Leaflet dark tweak */
+.leaflet-container {
+  background: var(--cd-midnight);
+  font-family: "Manrope", sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--cd-surface);
+  color: var(--cd-ivory);
+  border-radius: 12px;
+  box-shadow: var(--cd-shadow);
+}
+
+.leaflet-popup-tip {
+  background: var(--cd-surface);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cd-nav {
+    display: none;
+  }
+  .current-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding: 48px 0 40px;
+  }
+  .section {
+    padding: 48px 0;
+  }
+}

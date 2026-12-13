@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIRAWARE — Cloud Dynasty | Environmental Intelligence</title>
+  <meta name="description" content="AIRAWARE: Citizen-Owned Open Environmental Intelligence Network. Real-time air quality, maps, and analytics powered by open data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="cd-header">
+    <div class="cd-container header-inner">
+      <div class="brand">
+        <div class="logo-mark">CD</div>
+        <div class="brand-text">
+          <span class="brand-name">AIRAWARE</span>
+          <span class="brand-sub">by Cloud Dynasty</span>
+        </div>
+      </div>
+      <nav class="cd-nav">
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#map">Live Map</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#api">Open API</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="cd-btn-ghost" aria-label="Toggle theme">◐</button>
+        <button class="cd-btn-primary" id="contribute-btn">Contribute Sensor</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO / ENTRANCE -->
+    <section class="hero" id="dashboard">
+      <div class="cd-container">
+        <p class="eyebrow">CLOUD DYNASTY · ENVIRONMENTAL INTELLIGENCE</p>
+        <h1 class="hero-title">AIRAWARE</h1>
+        <p class="hero-tagline">Citizen-Owned Open Environmental Intelligence Network</p>
+        <p class="hero-desc">Monitor air quality, explore pollution maps, and contribute real-world environmental data. Built on open datasets and designed for global scale.</p>
+        <div class="hero-stats" id="hero-stats">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-locations">—</span>
+            <span class="stat-label">Active Locations</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-pm25">—</span>
+            <span class="stat-label">Avg PM2.5 (µg/m³)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-aqi">—</span>
+            <span class="stat-label">Global AQI Sample</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-updated">—</span>
+            <span class="stat-label">Last Updated</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH + CURRENT -->
+    <section class="section" id="search-section">
+      <div class="cd-container">
+        <div class="section-header">
+          <h2>Location Intelligence</h2>
+          <p>Enter any city or coordinates to fetch live air quality from open sources (Open-Meteo).</p>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="location-input" placeholder="City name or lat,lon (e.g. Delhi or 28.61,77.21)" />
+          <button class="cd-btn-primary" id="search-btn">Analyze</button>
+        </div>
+        <div id="current-panel" class="current-panel hidden">
+          <div class="current-grid">
+            <div class="aqi-display">
+              <div class="aqi-value" id="aqi-value">—</div>
+              <div class="aqi-label" id="aqi-label">AQI</div>
+              <div class="aqi-category" id="aqi-category">—</div>
+            </div>
+            <div class="pollutant-cards" id="pollutant-cards">
+              <!-- filled by JS -->
+            </div>
+          </div>
+          <p class="data-source">Data source: Open-Meteo Air Quality API · Units µg/m³ · Not regulatory-grade</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="section" id="map">
+      <div class="cd-container">
+        <div class="section-header">
+          <h2>Live Environmental Map</h2>
+          <p>Public monitoring locations and sample citizen sensors. Click markers for details.</p>
+        </div>
+        <div id="map-container" class="map-container"></div>
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot good"></i> Good (0–50)</span>
+          <span class="legend-item"><i class="dot moderate"></i> Moderate (51–100)</span>
+          <span class="legend-item"><i class="dot unhealthy-s"></i> Unhealthy for Sensitive (101–150)</span>
+          <span class="legend-item"><i class="dot unhealthy"></i> Unhealthy (151–200)</span>
+          <span class="legend-item"><i class="dot very"></i> Very Unhealthy (201+)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="section" id="analytics">
+      <div class="cd-container">
+        <div class="section-header">
+          <h2>Historical & Forecast Analytics</h2>
+          <p>Hourly PM2.5 / PM10 trends for the selected location (last 24h + next 48h where available).</p>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="pm-chart" height="120"></canvas>
+        </div>
+        <div class="chart-meta" id="chart-meta"></div>
+      </div>
+    </section>
+
+    <!-- OPEN API -->
+    <section class="section" id="api">
+      <div class="cd-container">
+        <div class="section-header">
+          <h2>Open Environmental API</h2>
+          <p>Prototype endpoints for the AIRAWARE open API. In production these will be backed by our platform + public datasets.</p>
+        </div>
+        <div class="api-cards">
+          <div class="api-card">
+            <h3>GET /api/v1/airquality</h3>
+            <p>Query by coordinates or city. Returns current PM2.5, PM10, AQI, temperature, humidity.</p>
+            <code>curl "https://airaware.example/api/v1/airquality?lat=28.61&lon=77.21"</code>
+          </div>
+          <div class="api-card">
+            <h3>GET /api/v1/locations</h3>
+            <p>List registered public + community sensor locations with latest readings and quality flags.</p>
+            <code>curl "https://airaware.example/api/v1/locations?limit=50"</code>
+          </div>
+          <div class="api-card">
+            <h3>GET /api/v1/forecast</h3>
+            <p>Hourly forecast for selected pollutants (powered by open models).</p>
+            <code>curl "https://airaware.example/api/v1/forecast?lat=28.61&lon=77.21&hours=48"</code>
+          </div>
+        </div>
+        <p class="note">This MVP uses client-side Open-Meteo calls. Full Open API will be documented with OpenAPI 3.0 and rate limits in Phase 2.</p>
+      </div>
+    </section>
+
+    <!-- ABOUT / VISION -->
+    <section class="section about" id="about">
+      <div class="cd-container">
+        <div class="section-header">
+          <h2>The AIRAWARE Vision</h2>
+        </div>
+        <div class="about-grid">
+          <div>
+            <h3>Problem</h3>
+            <p>Environmental monitoring infrastructure is expensive and unevenly distributed. Many communities lack reliable local air quality information.</p>
+          </div>
+          <div>
+            <h3>Innovation</h3>
+            <p>Open-source platform combining public datasets, affordable sensors, citizen contributions, real-time mapping and AI-powered environmental intelligence.</p>
+          </div>
+          <div>
+            <h3>$0 MVP Strategy</h3>
+            <p>Start with simulated + public data. Build the dashboard and open API first. Integrate ESP32 sensors later. Never treat low-cost sensors as regulatory-grade without validation.</p>
+          </div>
+          <div>
+            <h3>Cloud Dynasty</h3>
+            <p>Designed under the Cloud Dynasty architecture — Eternal Luxury × Celestial Futurism × Architectural Minimalism. Beyond Boundaries. Beyond Time.</p>
+          </div>
+        </div>
+        <blockquote class="manifesto">
+          MAKE ENVIRONMENTAL INTELLIGENCE ACCESSIBLE TO EVERYONE.<br />
+          <span>— AIRAWARE Mission</span>
+        </blockquote>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cd-footer">
+    <div class="cd-container">
+      <div class="footer-brand">
+        <span class="footer-logo">CLOUD DYNASTY</span>
+        <p>Beyond Boundaries. Beyond Time.</p>
+        <p class="small">AIRAWARE · Citizen-Owned Open Environmental Intelligence Network</p>
+      </div>
+      <div class="footer-meta">
+        <p>Data: Open-Meteo · OpenAQ (future) · Community sensors</p>
+        <p>Scientific note: Low-cost and public sensor data are not automatically regulatory-grade. Always consult official sources for health decisions.</p>
+        <p>© 2026 Cloud Dynasty · AIRAWARE Project · Open Source (planned)</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
