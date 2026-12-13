@@ -32,11 +32,11 @@ app.use("/css", express.static(path.join(__dirname, "css")));
 app.use("/js", express.static(path.join(__dirname, "js")));
 
 app.get("/firebase-applet-config.json", (req, res) => {
-  const cfgPath = path.join(__dirname, "firebase-applet-config.json");
-  if (!fs.existsSync(cfgPath)) {
+  const cfg = firestoreSensors.readFirebaseConfig();
+  if (!cfg) {
     return res.status(404).json({ error: "Firebase config not found" });
   }
-  res.sendFile(cfgPath);
+  res.json(cfg);
 });
 
 // ---------- Open Environmental API v1 ----------

@@ -48,4 +48,5 @@ Whenever `/firestore.rules` is modified:
 - [ ] Confirm Firebase Auth **Authorized Domains** in Firebase Console includes the deployed production hostname so Google `signInWithPopup` succeeds.
 - [ ] Confirm `/api/v1/health` returns `200 OK` and `status: "operational"`.
 - [ ] Confirm `/api/v1/metrics` is monitored or restricted if deployed behind an internal gateway.
-- [ ] Never commit service account private keys or `.env` secrets to source control.
+- [ ] Never commit `firebase-applet-config.json`, `.env`, or service account private keys to GitHub (`.gitignore` excludes them; use `firebase-applet-config.example.json` or `FIREBASE_*` environment variables documented in `.env.example`).
+- [ ] In Google Cloud Console (**APIs & Services -> Credentials**), restrict the Firebase Web API key by **HTTP referrers** (your production domain + `http://localhost:3000/*`) and restrict APIs to Firebase Auth / Identity Toolkit / Firestore only.

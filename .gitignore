@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Firebase client config with API key (copy firebase-applet-config.example.json locally)
+firebase-applet-config.json
+
+# Generated archives & OS files
+*.zip
+.DS_Store
+Thumbs.db

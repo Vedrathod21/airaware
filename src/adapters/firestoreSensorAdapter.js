@@ -12,6 +12,20 @@ function readFirebaseConfig() {
     const raw = fs.readFileSync(path.join(__dirname, "../../firebase-applet-config.json"), "utf8");
     return JSON.parse(raw);
   } catch {
+    if (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_API_KEY) {
+      return {
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        appId: process.env.FIREBASE_APP_ID || "",
+        apiKey: process.env.FIREBASE_API_KEY,
+        authDomain: process.env.FIREBASE_AUTH_DOMAIN || `${process.env.FIREBASE_PROJECT_ID}.firebaseapp.com`,
+        firestoreDatabaseId: process.env.FIREBASE_FIRESTORE_DATABASE_ID || "(default)",
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || "",
+        messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || "",
+        measurementId: process.env.FIREBASE_MEASUREMENT_ID || "",
+        oAuthClientId: process.env.FIREBASE_OAUTH_CLIENT_ID || "",
+        recaptchaSiteKey: process.env.FIREBASE_RECAPTCHA_SITE_KEY || ""
+      };
+    }
     return null;
   }
 }
