@@ -42,31 +42,28 @@ Executed `node --check` on:
 
 ---
 
-## 3. Live HTTP Endpoint & Static Asset Verification
+## 3. Automated End-to-End Integration Suite (`npm run test:e2e`)
 
-All routes tested against live Express server (`127.0.0.1:3000`):
+Command executed: `npm run test:e2e` (`node tests/e2e_test.js` against `http://127.0.0.1:3000`)  
+**Result:** **15 passed, 0 failed** (Exit Code `0`)
 
-| Method & Path | HTTP Status | Observed Verification Output |
+| # | End-to-End Test Case | Status |
 |---|---|---|
-| `GET /` | `200` | `26,676` bytes HTML (`index.html`) |
-| `GET /css/styles.css` | `200` | `20,867` bytes CSS |
-| `GET /js/app.js` | `200` | `37,987` bytes JS |
-| `GET /js/data.js` | `200` | `14,463` bytes JS |
-| `GET /js/firebase-client.js` | `200` | `11,155` bytes ESM JS |
-| `GET /firebase-applet-config.json` | `200` | `556` bytes Firebase client config |
-| `GET /api/v1/health` | `200` | `status=operational`, `version=1.1.0`, `X-RateLimit-Remaining: 119` |
-| `GET /api/v1/airquality?city=Delhi` | `200` | Resolved Delhi, India; US AQI `154`, PM2.5 mean `69.5`, wind correlation `r=-0.573` |
-| `GET /api/v1/weather?lat=28.61&lon=77.21` | `200` | Live weather returned (`tempC=13.7`, `wind=4.4`) |
-| `GET /api/v1/forecast?lat=28.61&lon=77.21&hours=24` | `200` | `24` hourly observations + summary stats |
-| `GET /api/v1/predict?lat=28.61&lon=77.21&horizon=24` | `200` | `24` hourly predictions + `1` Z-score anomaly detected |
-| `GET /api/v1/satellite?lat=28.61&lon=77.21` | `200` | `AOD=0.26`, `2` NASA GIBS layer descriptors |
-| `GET /api/v1/compare?cityA=Delhi&cityB=London` | `200` | Side-by-side comparison (`pm25Diff=54.1`) |
-| `GET /api/v1/locations?limit=5&page=1` | `200` | `count=5`, `total=8`, `page=1` |
-| `GET /api/v1/locations?provenance=simulated&bbox=0,0,60,150` | `200` | `count=5`, `total=5` |
-| `GET /api/v1/openapi.json` | `200` | OpenAPI `3.0.3`, `9` documented paths |
-| `GET /api/v1/metrics` | `200` | Telemetry snapshot (`totalRequests=11`, `totalErrors=0`) |
-| `GET /server.js` | `200` | Returns SPA HTML fallback (does **not** expose `server.js` source) |
-| `GET /api/v1/airquality` (no params) | `400` | `{"error":"Provide either lat & lon or city query parameter"}` |
+| 1 | Frontend HTML serves with Cloud Dynasty branding & all mandatory DOM IDs (`#cd-scroll-progress`, `.light-realm`, `#map-container`, `#pm-chart`, `#compare-results`, `#sensor-history-panel`, etc.) | Passed |
+| 2 | Static frontend assets (`/css/styles.css`, `/js/data.js`, `/js/app.js`, `/js/firebase-client.js`) & `/firebase-applet-config.json` return `200` | Passed |
+| 3 | Security boundary: `/server.js`, `/firestore.rules`, `/package.json`, and `/src/middleware/rateLimiter.js` return SPA HTML fallback and never leak code | Passed |
+| 4 | `GET /api/v1/health` returns `operational` status & `X-RateLimit-Limit: 120` headers | Passed |
+| 5 | `GET /api/v1/airquality?city=Delhi` returns live AQ, weather, stats, Pearson correlations, satellite scientific note & `regulatoryGrade: false` | Passed |
+| 6 | `GET /api/v1/airquality?city=Jashodanagar` resolves sub-city neighborhood via Nominatim fallback | Passed |
+| 7 | `GET /api/v1/airquality?lat=51.5074&lon=-0.1278` resolves coordinate lookup | Passed |
+| 8 | `GET /api/v1/weather?lat=28.61&lon=77.21` returns current & hourly meteorological telemetry | Passed |
+| 9 | `GET /api/v1/forecast?lat=28.61&lon=77.21&hours=24` returns 24h series & PM2.5 stats | Passed |
+| 10 | `GET /api/v1/predict?lat=28.61&lon=77.21&horizon=24` returns 24h damped-trend predictions, 90% CI bounds & anomaly scan | Passed |
+| 11 | `GET /api/v1/satellite?lat=28.61&lon=77.21` returns AOD column & 2 NASA GIBS layers with non-PM2.5 scientific notice | Passed |
+| 12 | `GET /api/v1/compare?cityA=Delhi&cityB=London` returns side-by-side comparison & deltas | Passed |
+| 13 | `GET /api/v1/locations` supports `page`, `limit`, `provenance` & `bbox` filters with zero PII (`email`/`ownerUid` omitted) | Passed |
+| 14 | `GET /api/v1/openapi.json` (OpenAPI 3.0.3, 9 paths) & `GET /api/v1/metrics` telemetry return valid JSON | Passed |
+| 15 | Negative inputs (`GET /api/v1/airquality` without params -> `400`; unknown place -> `404`) return clean JSON errors | Passed |
 
 ---
 

@@ -6,6 +6,7 @@
 const OPEN_METEO_AQ = "https://air-quality-api.open-meteo.com/v1/air-quality";
 const OPEN_METEO_WEATHER = "https://api.open-meteo.com/v1/forecast";
 const OPEN_METEO_GEOCODE = "https://geocoding-api.open-meteo.com/v1/search";
+const NOMINATIM_GEOCODE = "https://nominatim.openstreetmap.org/search";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
@@ -28,11 +29,14 @@ function setCached(key, value) {
   cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-async function fetchJsonWithRetry(url, retries = 1) {
+async function fetchJsonWithRetry(url, retries = 1, headers = {}) {
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      const res = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(10000)
+      });
       if (!res.ok) {
         const err = new Error(`Upstream HTTP ${res.status}`);
         err.status = res.status >= 500 ? 502 : res.status;
@@ -69,6 +73,16 @@ function parseCoords(latRaw, lonRaw) {
   return { lat, lon };
 }
 
+function formatNominatimDisplayName(displayName, fallback) {
+  const parts = String(displayName || "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return fallback;
+  if (parts.length <= 3) return parts.join(", ");
+  return `${parts[0]}, ${parts[parts.length - 3]}, ${parts[parts.length - 1]}`;
+}
+
 async function resolveLocation(query) {
   const { lat, lon, city } = query || {};
   const coords = parseCoords(lat, lon);
@@ -101,21 +115,44 @@ async function resolveLocation(query) {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
-  const url = `${OPEN_METEO_GEOCODE}?name=${encodeURIComponent(cityStr)}&count=1&language=en&format=json`;
-  const data = await fetchJsonWithRetry(url, 1);
-  if (!data.results || data.results.length === 0) {
-    const err = new Error(`Location not found: ${cityStr}`);
-    err.status = 404;
-    throw err;
+  // Primary: Open-Meteo Geocoding
+  const omUrl = `${OPEN_METEO_GEOCODE}?name=${encodeURIComponent(cityStr)}&count=1&language=en&format=json`;
+  const data = await fetchJsonWithRetry(omUrl, 1).catch(() => ({}));
+  if (data.results && data.results.length > 0) {
+    const hit = data.results[0];
+    const resolved = {
+      name: `${hit.name}${hit.admin1 ? ", " + hit.admin1 : ""}${hit.country ? ", " + hit.country : ""}`,
+      latitude: hit.latitude,
+      longitude: hit.longitude
+    };
+    setCached(cacheKey, resolved);
+    return resolved;
   }
-  const hit = data.results[0];
-  const resolved = {
-    name: `${hit.name}${hit.admin1 ? ", " + hit.admin1 : ""}${hit.country ? ", " + hit.country : ""}`,
-    latitude: hit.latitude,
-    longitude: hit.longitude
-  };
-  setCached(cacheKey, resolved);
-  return resolved;
+
+  // Fallback: OpenStreetMap Nominatim for sub-city neighborhoods, wards, and localities
+  const nomUrl = `${NOMINATIM_GEOCODE}?q=${encodeURIComponent(cityStr)}&format=jsonv2&limit=1&accept-language=en`;
+  const nomHits = await fetchJsonWithRetry(nomUrl, 1, {
+    "User-Agent": "AIRAWARE-Environmental-Platform/1.1"
+  }).catch(() => []);
+
+  if (Array.isArray(nomHits) && nomHits.length > 0) {
+    const hit = nomHits[0];
+    const latitude = Number(hit.lat);
+    const longitude = Number(hit.lon);
+    if (!isNaN(latitude) && !isNaN(longitude)) {
+      const resolved = {
+        name: formatNominatimDisplayName(hit.display_name, cityStr),
+        latitude,
+        longitude
+      };
+      setCached(cacheKey, resolved);
+      return resolved;
+    }
+  }
+
+  const err = new Error(`Location not found: ${cityStr}`);
+  err.status = 404;
+  throw err;
 }
 
 async function fetchAirQuality(lat, lon, { forecastDays = 3, pastDays = 2 } = {}) {

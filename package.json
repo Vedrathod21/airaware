@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js",
-    "lint": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js && npx eslint firestore.rules",
-    "test": "node tests/test_aqi.js"
+    "build": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js && node --check tests/e2e_test.js",
+    "lint": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js && node --check tests/e2e_test.js && npx eslint firestore.rules",
+    "test": "node tests/test_aqi.js",
+    "test:e2e": "node tests/e2e_test.js"
   },
   "dependencies": {
     "express": "^4.21.2"

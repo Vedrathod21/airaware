@@ -196,7 +196,13 @@
       const aqRes = await fetch(aqUrl);
       const aqPayload = await aqRes.json();
       if (!aqRes.ok) {
-        throw new Error(aqPayload.error || "Unable to fetch location air quality");
+        const msg = aqPayload.error || "Unable to fetch location air quality";
+        showAlert(
+          "#search-alert",
+          `${msg}. Try adding a city or country name (e.g. "Neighborhood, City") or enter lat,lon coordinates.`,
+          "error"
+        );
+        return;
       }
 
       const { latitude, longitude, name } = aqPayload.location;
@@ -224,7 +230,7 @@
         applySatelliteOverlay(activeSatLayer);
       }
     } catch (err) {
-      console.error(err);
+      console.warn("Location analysis network/parse notice:", err?.message || err);
       showAlert("#search-alert", `Could not analyze location: ${err.message || "Unknown error"}`, "error");
     } finally {
       btn.disabled = false;
