@@ -1,0 +1,20 @@
+{
+  "name": "airaware",
+  "version": "1.0.0",
+  "description": "AIRAWARE — Citizen-Owned Open Environmental Intelligence Network by Cloud Dynasty",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js",
+    "lint": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check src/adapters/openMeteoAdapter.js && node --check src/adapters/nasaGibsAdapter.js && node --check src/adapters/firestoreSensorAdapter.js && node --check src/middleware/rateLimiter.js && node --check src/services/apiTelemetry.js && node --check tests/test_aqi.js && npx eslint firestore.rules",
+    "test": "node tests/test_aqi.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}

@@ -1,0 +1,209 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'organization', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('organization' in data) || (data.organization is string && data.organization.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSensor(data) {
+      return data.keys().hasAll([
+          'sensorId', 'ownerUid', 'contributorLabel', 'name', 'hardwareModel',
+          'latitude', 'longitude', 'status', 'calibrationStatus',
+          'dataProvenance', 'qualityScore', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sensorId', 'ownerUid', 'contributorLabel', 'name', 'hardwareModel',
+          'latitude', 'longitude', 'elevationM', 'status', 'calibrationStatus',
+          'dataProvenance', 'qualityScore', 'isPublic',
+          'lastPm25', 'lastPm10', 'lastTempC', 'lastHumidity',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.sensorId) && data.sensorId.size() >= 3 && data.sensorId.size() <= 64
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.contributorLabel is string && data.contributorLabel.size() >= 1 && data.contributorLabel.size() <= 64
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.hardwareModel in [
+          'ESP32 + PMS5003 + BME280',
+          'ESP32 + SDS011 + DHT22',
+          'ESP32 + SPS30 + SHT45',
+          'LoRaWAN Environmental Node',
+          'Virtual / Reference Proxy'
+        ]
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && (!('elevationM' in data) || (data.elevationM is number && data.elevationM >= -500 && data.elevationM <= 9000))
+        && data.status in ['active', 'calibrating', 'maintenance', 'decommissioned']
+        && data.calibrationStatus in ['uncalibrated', 'co_located', 'factory_calibrated']
+        && data.dataProvenance in ['community_measured', 'simulated', 'public_reference', 'satellite_estimated']
+        && data.qualityScore is number && data.qualityScore >= 0 && data.qualityScore <= 100
+        && data.isPublic is bool
+        && (!('lastPm25' in data) || (data.lastPm25 is number && data.lastPm25 >= 0 && data.lastPm25 <= 1500))
+        && (!('lastPm10' in data) || (data.lastPm10 is number && data.lastPm10 >= 0 && data.lastPm10 <= 2500))
+        && (!('lastTempC' in data) || (data.lastTempC is number && data.lastTempC >= -60 && data.lastTempC <= 70))
+        && (!('lastHumidity' in data) || (data.lastHumidity is number && data.lastHumidity >= 0 && data.lastHumidity <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReading(data) {
+      return data.keys().hasAll([
+          'sensorId', 'ownerUid', 'isPublic', 'pm25', 'pm10',
+          'dataProvenance', 'confidence', 'recordedAt'
+        ])
+        && data.keys().hasOnly([
+          'sensorId', 'ownerUid', 'isPublic', 'pm25', 'pm10',
+          'temperatureC', 'humidityPct', 'dataProvenance', 'confidence',
+          'notes', 'recordedAt'
+        ])
+        && isValidId(data.sensorId) && data.sensorId.size() >= 3 && data.sensorId.size() <= 64
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.isPublic is bool
+        && data.pm25 is number && data.pm25 >= 0 && data.pm25 <= 1500
+        && data.pm10 is number && data.pm10 >= 0 && data.pm10 <= 2500
+        && (!('temperatureC' in data) || (data.temperatureC is number && data.temperatureC >= -60 && data.temperatureC <= 70))
+        && (!('humidityPct' in data) || (data.humidityPct is number && data.humidityPct >= 0 && data.humidityPct <= 100))
+        && data.dataProvenance in ['community_measured', 'simulated', 'public_reference', 'satellite_estimated']
+        && data.confidence is number && data.confidence >= 0 && data.confidence <= 1
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 240))
+        && data.recordedAt is timestamp;
+    }
+
+    // ---------- Connection Check Doc ----------
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // ---------- Owner-Isolated User Profiles (PII) ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'organization', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---------- Community Sensors ----------
+    match /sensors/{sensorId} {
+      allow get: if isValidId(sensorId)
+        && (existing().isPublic == true || (isSignedIn() && existing().ownerUid == request.auth.uid));
+      allow list: if existing().isPublic == true || (isSignedIn() && existing().ownerUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(sensorId)
+        && isValidSensor(incoming())
+        && incoming().sensorId == sensorId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(sensorId)
+        && isValidSensor(incoming())
+        && existing().ownerUid == request.auth.uid
+        && existing().status != 'decommissioned'
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().sensorId == existing().sensorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update calibration & status metadata
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'hardwareModel', 'status', 'calibrationStatus',
+            'qualityScore', 'isPublic', 'updatedAt'
+          ])
+          ||
+          // Action: Telemetry snapshot update paired with reading
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastPm25', 'lastPm10', 'lastTempC', 'lastHumidity',
+            'qualityScore', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(sensorId)
+        && existing().ownerUid == request.auth.uid;
+
+      // ---------- Sensor Readings Subcollection (Master Gate) ----------
+      match /readings/{readingId} {
+        allow get: if isValidId(sensorId)
+          && isValidId(readingId)
+          && (
+            get(/databases/$(database)/documents/sensors/$(sensorId)).data.isPublic == true
+            || (isSignedIn() && get(/databases/$(database)/documents/sensors/$(sensorId)).data.ownerUid == request.auth.uid)
+          );
+        allow list: if existing().isPublic == true || (isSignedIn() && existing().ownerUid == request.auth.uid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(sensorId)
+          && isValidId(readingId)
+          && isValidReading(incoming())
+          && incoming().sensorId == sensorId
+          && incoming().recordedAt == request.time
+          && exists(/databases/$(database)/documents/sensors/$(sensorId))
+          && get(/databases/$(database)/documents/sensors/$(sensorId)).data.ownerUid == request.auth.uid
+          && get(/databases/$(database)/documents/sensors/$(sensorId)).data.status != 'decommissioned'
+          && incoming().isPublic == get(/databases/$(database)/documents/sensors/$(sensorId)).data.isPublic;
+
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(sensorId)
+          && isValidId(readingId)
+          && existing().ownerUid == request.auth.uid;
+      }
+    }
+  }
+}

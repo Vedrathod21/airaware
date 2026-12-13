@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private contributor account profile isolated by owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Contributor display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email (private to owner).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "organization": {
+          "type": "string",
+          "description": "Optional research lab, university, or citizen group.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CommunitySensor": {
+      "title": "CommunitySensor",
+      "description": "Registered community or research environmental monitoring node with provenance and quality metadata.",
+      "type": "object",
+      "properties": {
+        "sensorId": {
+          "type": "string",
+          "description": "Unique sensor identifier.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sensor owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "contributorLabel": {
+          "type": "string",
+          "description": "Public non-PII attribution label for the node.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable station location name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "hardwareModel": {
+          "type": "string",
+          "description": "Sensor hardware specification.",
+          "enum": [
+            "ESP32 + PMS5003 + BME280",
+            "ESP32 + SDS011 + DHT22",
+            "ESP32 + SPS30 + SHT45",
+            "LoRaWAN Environmental Node",
+            "Virtual / Reference Proxy"
+          ]
+        },
+        "latitude": {
+          "type": "number",
+          "description": "WGS84 latitude in degrees (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "WGS84 longitude in degrees (-180 to 180)."
+        },
+        "elevationM": {
+          "type": "number",
+          "description": "Altitude in meters above sea level."
+        },
+        "status": {
+          "type": "string",
+          "description": "Operational state of the sensor node.",
+          "enum": ["active", "calibrating", "maintenance", "decommissioned"]
+        },
+        "calibrationStatus": {
+          "type": "string",
+          "description": "Calibration and reference validation status.",
+          "enum": ["uncalibrated", "co_located", "factory_calibrated"]
+        },
+        "dataProvenance": {
+          "type": "string",
+          "description": "Explicit scientific provenance classification.",
+          "enum": ["community_measured", "simulated", "public_reference", "satellite_estimated"]
+        },
+        "qualityScore": {
+          "type": "number",
+          "description": "Data quality confidence score from 0 to 100."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this node is published to the global open map."
+        },
+        "lastPm25": {
+          "type": "number",
+          "description": "Latest PM2.5 reading in ug/m3."
+        },
+        "lastPm10": {
+          "type": "number",
+          "description": "Latest PM10 reading in ug/m3."
+        },
+        "lastTempC": {
+          "type": "number",
+          "description": "Latest ambient temperature in Celsius."
+        },
+        "lastHumidity": {
+          "type": "number",
+          "description": "Latest relative humidity percentage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sensorId",
+        "ownerUid",
+        "contributorLabel",
+        "name",
+        "hardwareModel",
+        "latitude",
+        "longitude",
+        "status",
+        "calibrationStatus",
+        "dataProvenance",
+        "qualityScore",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SensorReading": {
+      "title": "SensorReading",
+      "description": "Immutable time-series environmental observation under a registered sensor.",
+      "type": "object",
+      "properties": {
+        "sensorId": {
+          "type": "string",
+          "description": "Parent sensor ID.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sensor owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Mirrors parent visibility for secure list queries."
+        },
+        "pm25": {
+          "type": "number",
+          "description": "PM2.5 concentration in ug/m3 (0 to 1500)."
+        },
+        "pm10": {
+          "type": "number",
+          "description": "PM10 concentration in ug/m3 (0 to 2500)."
+        },
+        "temperatureC": {
+          "type": "number",
+          "description": "Ambient temperature in Celsius (-60 to 70)."
+        },
+        "humidityPct": {
+          "type": "number",
+          "description": "Relative humidity percentage (0 to 100)."
+        },
+        "dataProvenance": {
+          "type": "string",
+          "enum": ["community_measured", "simulated", "public_reference", "satellite_estimated"]
+        },
+        "confidence": {
+          "type": "number",
+          "description": "Measurement confidence index (0 to 1)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional field observation note.",
+          "maxLength": 240
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": [
+        "sensorId",
+        "ownerUid",
+        "isPublic",
+        "pm25",
+        "pm10",
+        "dataProvenance",
+        "confidence",
+        "recordedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated contributor profile containing PII."
+    },
+    "/sensors/{sensorId}": {
+      "schema": { "$ref": "#/entities/CommunitySensor" },
+      "description": "Publicly queryable community environmental sensor registry."
+    },
+    "/sensors/{sensorId}/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/SensorReading" },
+      "description": "Immutable time-series environmental readings belonging to a sensor."
+    }
+  }
+}

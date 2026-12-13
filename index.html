@@ -4,181 +4,526 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AIRAWARE — Cloud Dynasty | Environmental Intelligence</title>
-  <meta name="description" content="AIRAWARE: Citizen-Owned Open Environmental Intelligence Network. Real-time air quality, maps, and analytics powered by open data." />
+  <meta name="description" content="AIRAWARE: Citizen-Owned Open Environmental Intelligence Network. Real-time air quality, weather telemetry, satellite aerosols, AI forecasting, and open API." />
+  <meta property="og:title" content="AIRAWARE — Cloud Dynasty | Environmental Intelligence" />
+  <meta property="og:description" content="Citizen-Owned Open Environmental Intelligence Network powered by open datasets, satellite columns, and community sensors." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- HEADER -->
+  <div class="cd-scroll-progress" id="cd-scroll-progress" aria-hidden="true"></div>
+  <!-- HEADER: Strict 3-Zone Top Bar (Transparent Midnight Glass) -->
   <header class="cd-header">
     <div class="cd-container header-inner">
-      <div class="brand">
-        <div class="logo-mark">CD</div>
-        <div class="brand-text">
-          <span class="brand-name">AIRAWARE</span>
-          <span class="brand-sub">by Cloud Dynasty</span>
-        </div>
-      </div>
-      <nav class="cd-nav">
+      <a href="#dashboard" class="brand" aria-label="Cloud Dynasty AIRAWARE Home">
+        <svg class="cd-emblem" width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="13.5" stroke="#AAB7C8" stroke-width="1.2" opacity="0.75"/>
+          <path d="M16 4.5L23.5 16L16 27.5L8.5 16L16 4.5Z" stroke="#C8A96B" stroke-width="1.3"/>
+          <circle cx="16" cy="16" r="2.2" fill="#F4F3EF"/>
+        </svg>
+        <span class="brand-wordmark">AIRAWARE</span>
+        <span class="brand-tag">CLOUD DYNASTY</span>
+      </a>
+      <nav class="cd-nav" aria-label="Primary navigation">
         <a href="#dashboard" class="active">Dashboard</a>
         <a href="#map">Live Map</a>
         <a href="#analytics">Analytics</a>
+        <a href="#sensors">Sensors</a>
         <a href="#api">Open API</a>
-        <a href="#about">About</a>
       </nav>
       <div class="header-actions">
-        <button id="theme-toggle" class="cd-btn-ghost" aria-label="Toggle theme">◐</button>
-        <button class="cd-btn-primary" id="contribute-btn">Contribute Sensor</button>
+        <button class="cd-btn-primary" id="contribute-btn" type="button">Contribute Sensor</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HERO / ENTRANCE -->
+    <!-- 01 · THE ENTRANCE -->
     <section class="hero" id="dashboard">
       <div class="cd-container">
-        <p class="eyebrow">CLOUD DYNASTY · ENVIRONMENTAL INTELLIGENCE</p>
+        <p class="eyebrow">01 · THE ENTRANCE · CLOUD DYNASTY × AIRAWARE</p>
         <h1 class="hero-title">AIRAWARE</h1>
         <p class="hero-tagline">Citizen-Owned Open Environmental Intelligence Network</p>
-        <p class="hero-desc">Monitor air quality, explore pollution maps, and contribute real-world environmental data. Built on open datasets and designed for global scale.</p>
+        <p class="hero-desc">Beyond Boundaries. Beyond Time. Monitor real-time air quality, surface weather, satellite aerosol columns, and statistical pollution forecasts across open public datasets and citizen-owned sensors.</p>
         <div class="hero-stats" id="hero-stats">
           <div class="stat-card">
-            <span class="stat-value" id="stat-locations">—</span>
-            <span class="stat-label">Active Locations</span>
+            <span class="stat-value tabular" id="stat-locations">—</span>
+            <span class="stat-label">Network Nodes</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value" id="stat-pm25">—</span>
+            <span class="stat-value tabular" id="stat-pm25">—</span>
             <span class="stat-label">Avg PM2.5 (µg/m³)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value" id="stat-aqi">—</span>
-            <span class="stat-label">Global AQI Sample</span>
+            <span class="stat-value tabular" id="stat-aqi">—</span>
+            <span class="stat-label">Sample Mean AQI</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value" id="stat-updated">—</span>
-            <span class="stat-label">Last Updated</span>
+            <span class="stat-value tabular" id="stat-updated">—</span>
+            <span class="stat-label">Network Sync</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SEARCH + CURRENT -->
+    <!-- 02 · THE IDENTITY & INTELLIGENCE -->
     <section class="section" id="search-section">
       <div class="cd-container">
         <div class="section-header">
+          <span class="section-marker">02 · LOCATION INTELLIGENCE</span>
           <h2>Location Intelligence</h2>
-          <p>Enter any city or coordinates to fetch live air quality from open sources (Open-Meteo).</p>
+          <p>Analyze any global city or coordinates using Open-Meteo Air Quality, Weather Forecast, and CAMS atmospheric columns.</p>
         </div>
-        <div class="search-bar">
-          <input type="text" id="location-input" placeholder="City name or lat,lon (e.g. Delhi or 28.61,77.21)" />
-          <button class="cd-btn-primary" id="search-btn">Analyze</button>
+
+        <div class="search-controls">
+          <div class="search-bar">
+            <input type="text" id="location-input" placeholder="City name or lat,lon (e.g. Delhi or 28.61,77.21)" aria-label="City name or coordinates" />
+            <button class="cd-btn-primary" id="search-btn" type="button">Analyze</button>
+          </div>
+          <div class="preset-cities" role="group" aria-label="Quick city presets">
+            <button type="button" class="preset-btn" data-city="Delhi">Delhi</button>
+            <button type="button" class="preset-btn" data-city="London">London</button>
+            <button type="button" class="preset-btn" data-city="Tokyo">Tokyo</button>
+            <button type="button" class="preset-btn" data-city="New York">New York</button>
+            <button type="button" class="preset-btn" data-city="São Paulo">São Paulo</button>
+            <button type="button" class="preset-btn" data-city="Lagos">Lagos</button>
+          </div>
         </div>
+
+        <div id="search-alert" class="inline-alert hidden" role="status"></div>
+
         <div id="current-panel" class="current-panel hidden">
+          <div class="panel-top-meta">
+            <span id="location-resolved-name" class="location-heading">—</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span id="location-coords-meta" class="mono-meta tabular">—</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span id="provenance-meta" class="mono-meta">Public Model Estimate · Non-Regulatory</span>
+          </div>
+
           <div class="current-grid">
             <div class="aqi-display">
-              <div class="aqi-value" id="aqi-value">—</div>
-              <div class="aqi-label" id="aqi-label">AQI</div>
+              <div class="aqi-value tabular" id="aqi-value">—</div>
+              <div class="aqi-label" id="aqi-label">US AQI</div>
               <div class="aqi-category" id="aqi-category">—</div>
+              <p class="aqi-guidance" id="aqi-guidance"></p>
             </div>
-            <div class="pollutant-cards" id="pollutant-cards">
-              <!-- filled by JS -->
-            </div>
+            <div class="pollutant-cards" id="pollutant-cards"></div>
           </div>
-          <p class="data-source">Data source: Open-Meteo Air Quality API · Units µg/m³ · Not regulatory-grade</p>
+
+          <div class="weather-strip" id="weather-strip">
+            <div class="weather-header">
+              <h3>Surface Weather &amp; Dispersion Telemetry</h3>
+              <span class="mono-meta" id="quality-summary">Quality Score: —</span>
+            </div>
+            <div class="weather-grid" id="weather-cards"></div>
+          </div>
+
+          <p class="data-source" id="data-source-note">Sources: Open-Meteo Air Quality (CAMS) &amp; Weather Forecast · Units µg/m³ · Model estimates are not regulatory-grade measurements.</p>
         </div>
       </div>
     </section>
 
-    <!-- MAP -->
+    <!-- 03 · THE EMPIRE · LIVE ENVIRONMENTAL & SATELLITE MAP -->
     <section class="section" id="map">
       <div class="cd-container">
-        <div class="section-header">
-          <h2>Live Environmental Map</h2>
-          <p>Public monitoring locations and sample citizen sensors. Click markers for details.</p>
+        <div class="section-header-row">
+          <div class="section-header">
+            <span class="section-marker">03 · THE EMPIRE · GLOBAL MAPPING</span>
+            <h2>Live Environmental &amp; Satellite Map</h2>
+            <p>Global monitoring nodes, NASA GIBS satellite aerosol overlays, and spatial plume intensity. Click markers for provenance and telemetry.</p>
+          </div>
         </div>
+
+        <div class="map-toolbar">
+          <div class="segmented-group" role="group" aria-label="Filter map nodes">
+            <button type="button" class="seg-btn active" data-node-filter="all">All Nodes</button>
+            <button type="button" class="seg-btn" data-node-filter="community">Community Sensors</button>
+            <button type="button" class="seg-btn" data-node-filter="simulated">Demo Reference</button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="Satellite overlay layer">
+            <button type="button" class="seg-btn active" data-sat-layer="none">Dark Basemap</button>
+            <button type="button" class="seg-btn" data-sat-layer="modis_aod">NASA MODIS Aerosol</button>
+            <button type="button" class="seg-btn" data-sat-layer="viirs_truecolor">NASA VIIRS True Color</button>
+          </div>
+
+          <button type="button" class="cd-btn-secondary" id="toggle-plume-btn">Show Plume Radius</button>
+        </div>
+
         <div id="map-container" class="map-container"></div>
-        <div class="map-legend">
-          <span class="legend-item"><i class="dot good"></i> Good (0–50)</span>
-          <span class="legend-item"><i class="dot moderate"></i> Moderate (51–100)</span>
-          <span class="legend-item"><i class="dot unhealthy-s"></i> Unhealthy for Sensitive (101–150)</span>
-          <span class="legend-item"><i class="dot unhealthy"></i> Unhealthy (151–200)</span>
-          <span class="legend-item"><i class="dot very"></i> Very Unhealthy (201+)</span>
+
+        <div class="map-footer-grid">
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot good"></i> Good (0–50)</span>
+            <span class="legend-item"><i class="dot moderate"></i> Moderate (51–100)</span>
+            <span class="legend-item"><i class="dot unhealthy-s"></i> Sensitive (101–150)</span>
+            <span class="legend-item"><i class="dot unhealthy"></i> Unhealthy (151–200)</span>
+            <span class="legend-item"><i class="dot very"></i> Very Unhealthy (201+)</span>
+          </div>
+          <div class="satellite-column-strip" id="satellite-strip">
+            <span class="mono-meta">Satellite Column:</span>
+            <span id="sat-aod" class="tabular">AOD 550nm: —</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span id="sat-dust" class="tabular">Dust: —</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span id="sat-uv" class="tabular">UV Index: —</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span id="sat-class">—</span>
+          </div>
         </div>
+        <p class="data-source" id="sat-meta-note">Satellite Metadata: NASA GIBS MODIS (~10 km daily) &amp; VIIRS (~375 m). Cloud cover limits optical retrieval; columnar AOD is not a direct ground PM2.5 reading.</p>
       </div>
     </section>
 
-    <!-- ANALYTICS -->
+    <!-- 04 · THE CREATION · ANALYTICS & AI PREDICTION -->
     <section class="section" id="analytics">
       <div class="cd-container">
         <div class="section-header">
-          <h2>Historical & Forecast Analytics</h2>
-          <p>Hourly PM2.5 / PM10 trends for the selected location (last 24h + next 48h where available).</p>
+          <span class="section-marker">04 · THE CREATION · ANALYTICS &amp; AI</span>
+          <h2>Historical Trends &amp; AI Pollution Prediction</h2>
+          <p>Hourly PM2.5 / PM10 trajectory combined with damped-trend diurnal forecasting, 90% confidence intervals, and Z-score anomaly detection.</p>
         </div>
+
+        <div class="analytics-toolbar">
+          <div class="segmented-group" role="group" aria-label="Chart time range">
+            <button type="button" class="seg-btn" data-range-hours="48">48h Window</button>
+            <button type="button" class="seg-btn active" data-range-hours="96">96h Window</button>
+            <button type="button" class="seg-btn" data-range-hours="120">Full Series</button>
+          </div>
+          <div class="segmented-group" role="group" aria-label="Weather correlation overlay">
+            <button type="button" class="seg-btn active" data-wx-overlay="none">Pollutants Only</button>
+            <button type="button" class="seg-btn" data-wx-overlay="wind">Overlay Wind (km/h)</button>
+            <button type="button" class="seg-btn" data-wx-overlay="humidity">Overlay Humidity (%)</button>
+          </div>
+        </div>
+
         <div class="chart-wrapper">
-          <canvas id="pm-chart" height="120"></canvas>
+          <canvas id="pm-chart" height="115"></canvas>
         </div>
         <div class="chart-meta" id="chart-meta"></div>
+
+        <div class="stats-correlation-bar" id="stats-correlation-bar">
+          <span id="pm25-stats-summary" class="mono-meta tabular">PM2.5 Summary: —</span>
+          <span class="meta-separator" aria-hidden="true">·</span>
+          <span id="wx-corr-summary" class="mono-meta tabular">Weather Correlation: —</span>
+        </div>
+
+        <div class="prediction-grid" id="prediction-grid">
+          <div class="prediction-card">
+            <span class="pred-label">24h PM2.5 Trend</span>
+            <span class="pred-value" id="pred-trend">—</span>
+            <span class="pred-sub tabular" id="pred-slope">Slope: —</span>
+          </div>
+          <div class="prediction-card">
+            <span class="pred-label">Peak 24h Forecast</span>
+            <span class="pred-value tabular" id="pred-peak">—</span>
+            <span class="pred-sub tabular" id="pred-peak-aqi">Projected AQI: —</span>
+          </div>
+          <div class="prediction-card">
+            <span class="pred-label">Model Confidence</span>
+            <span class="pred-value tabular" id="pred-confidence">—</span>
+            <span class="pred-sub tabular" id="pred-rmse">Residual RMSE: —</span>
+          </div>
+          <div class="prediction-card">
+            <span class="pred-label">Anomaly Detection (|z| ≥ 2.0)</span>
+            <span class="pred-value tabular" id="pred-anomalies-count">—</span>
+            <span class="pred-sub" id="pred-anomalies-detail">Scanning hourly observations…</span>
+          </div>
+        </div>
+
+        <!-- Regional Comparison Workspace -->
+        <div class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <h3>Regional Air Quality Comparison</h3>
+              <p class="card-sub">Compare two cities side-by-side across particulate load, weather dispersion, and satellite AOD.</p>
+            </div>
+            <div class="compare-controls">
+              <input type="text" id="compare-city-a" value="Delhi" aria-label="First city" />
+              <span class="mono-meta">vs</span>
+              <input type="text" id="compare-city-b" value="London" aria-label="Second city" />
+              <button type="button" class="cd-btn-secondary" id="compare-btn">Compare</button>
+            </div>
+          </div>
+          <div id="compare-results" class="table-scroll"></div>
+        </div>
       </div>
     </section>
 
-    <!-- OPEN API -->
+    <!-- 06 · COMMUNITY SENSOR NETWORK (FIREBASE AUTH + FIRESTORE) -->
+    <section class="section" id="sensors">
+      <div class="cd-container">
+        <div class="section-header">
+          <span class="section-marker">06 · THE LEGACY · CITIZEN NETWORK</span>
+          <h2>Community Sensor Network</h2>
+          <p>Register citizen-owned ESP32 environmental nodes, submit calibrated measurements, and audit network data provenance.</p>
+        </div>
+
+        <div class="auth-bar" id="auth-bar">
+          <div class="auth-status">
+            <span id="auth-user-label">Sign in with Google to register hardware nodes and publish verified community readings.</span>
+          </div>
+          <div class="auth-actions">
+            <button type="button" class="cd-btn-primary" id="google-signin-btn">Sign in with Google</button>
+            <button type="button" class="cd-btn-secondary hidden" id="google-signout-btn">Sign out</button>
+          </div>
+        </div>
+
+        <div id="sensor-feedback" class="inline-alert hidden" role="status"></div>
+
+        <div class="sensor-workspace">
+          <!-- Register Sensor Card -->
+          <form class="workspace-card" id="register-sensor-form">
+            <h3>Register Community Node</h3>
+            <p class="card-sub">Creates a persistent public or private monitoring node in the global registry.</p>
+
+            <div class="form-row">
+              <label for="sensor-name">Station Name</label>
+              <input type="text" id="sensor-name" required minlength="2" maxlength="100" placeholder="e.g. Indiranagar Rooftop Node" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="sensor-lat">Latitude</label>
+                <input type="number" id="sensor-lat" step="0.0001" min="-90" max="90" required placeholder="28.6139" />
+              </div>
+              <div class="form-row">
+                <label for="sensor-lon">Longitude</label>
+                <input type="number" id="sensor-lon" step="0.0001" min="-180" max="180" required placeholder="77.2090" />
+              </div>
+            </div>
+
+            <div class="form-inline-action">
+              <button type="button" class="cd-btn-link" id="autofill-coords-btn">Use currently analyzed coordinates</button>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="sensor-hardware">Hardware Stack</label>
+                <select id="sensor-hardware">
+                  <option value="ESP32 + PMS5003 + BME280">ESP32 + PMS5003 + BME280</option>
+                  <option value="ESP32 + SDS011 + DHT22">ESP32 + SDS011 + DHT22</option>
+                  <option value="ESP32 + SPS30 + SHT45">ESP32 + SPS30 + SHT45</option>
+                  <option value="LoRaWAN Environmental Node">LoRaWAN Environmental Node</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="sensor-calibration">Calibration Status</label>
+                <select id="sensor-calibration">
+                  <option value="uncalibrated">Uncalibrated (Low-Cost)</option>
+                  <option value="co_located">Co-Located Reference</option>
+                  <option value="factory_calibrated">Factory Calibrated</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="sensor-elevation">Elevation (m, optional)</label>
+                <input type="number" id="sensor-elevation" min="-500" max="9000" placeholder="216" />
+              </div>
+              <div class="form-row checkbox-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sensor-public" checked />
+                  <span>Publish to Global Map</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="cd-btn-primary full-width" id="register-sensor-submit">Register Sensor Node</button>
+          </form>
+
+          <!-- Submit Reading Card -->
+          <form class="workspace-card" id="submit-reading-form">
+            <h3>Submit Sensor Reading</h3>
+            <p class="card-sub">Logs an immutable observation and updates the node's quality confidence score.</p>
+
+            <div class="form-row">
+              <label for="reading-sensor-select">Target Node</label>
+              <select id="reading-sensor-select" required>
+                <option value="">Sign in and register a node first</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="reading-pm25">PM2.5 (µg/m³)</label>
+                <input type="number" id="reading-pm25" step="0.1" min="0" max="1500" required placeholder="38.5" />
+              </div>
+              <div class="form-row">
+                <label for="reading-pm10">PM10 (µg/m³)</label>
+                <input type="number" id="reading-pm10" step="0.1" min="0" max="2500" required placeholder="64.0" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="reading-temp">Temperature (°C)</label>
+                <input type="number" id="reading-temp" step="0.1" min="-60" max="70" placeholder="25.0" />
+              </div>
+              <div class="form-row">
+                <label for="reading-humidity">Humidity (%)</label>
+                <input type="number" id="reading-humidity" step="1" min="0" max="100" placeholder="58" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="reading-notes">Observation Note (optional)</label>
+              <input type="text" id="reading-notes" maxlength="240" placeholder="Clear evening, light breeze, shaded enclosure" />
+            </div>
+
+            <button type="submit" class="cd-btn-primary full-width" id="submit-reading-submit">Submit Reading</button>
+          </form>
+        </div>
+
+        <!-- Live Registry Table -->
+        <div class="registry-wrapper">
+          <div class="registry-header">
+            <h3>Active Node Registry</h3>
+            <span class="mono-meta" id="registry-count-label">—</span>
+          </div>
+          <div class="table-scroll">
+            <table class="registry-table">
+              <thead>
+                <tr>
+                  <th>Station</th>
+                  <th>Hardware</th>
+                  <th>Provenance</th>
+                  <th>Calibration</th>
+                  <th class="num">Quality</th>
+                  <th class="num">PM2.5</th>
+                  <th class="num">PM10</th>
+                  <th class="num">AQI</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="registry-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sensor-history-panel" class="registry-wrapper hidden">
+          <div class="registry-header">
+            <h3 id="sensor-history-title">Node Contribution History</h3>
+            <button type="button" class="cd-btn-link" id="close-history-btn">Close</button>
+          </div>
+          <div id="sensor-history-body" class="table-scroll"></div>
+        </div>
+
+        <!-- ESP32 Phase 2 Contract -->
+        <div class="esp32-spec">
+          <div class="esp32-spec-text">
+            <h3>Phase 2 ESP32 Telemetry Contract</h3>
+            <p>Prepared for upcoming hardware deployment over MQTT / HTTPS. Every packet embeds device identity, firmware calibration state, and explicit non-regulatory provenance.</p>
+          </div>
+          <pre class="code-block"><code>{
+  "sensorId": "cd-esp32-001",
+  "hardware": "ESP32-S3 + PMS5003 + BME280",
+  "pm25": 42.3,
+  "pm10": 68.9,
+  "temperatureC": 27.1,
+  "humidityPct": 56.4,
+  "calibrationStatus": "co_located",
+  "dataProvenance": "community_measured"
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · THE CONNECTION · OPEN ENVIRONMENTAL API EXPLORER -->
     <section class="section" id="api">
       <div class="cd-container">
         <div class="section-header">
+          <span class="section-marker">07 · THE CONNECTION · OPEN API</span>
           <h2>Open Environmental API</h2>
-          <p>Prototype endpoints for the AIRAWARE open API. In production these will be backed by our platform + public datasets.</p>
+          <p>Live CORS-enabled REST endpoints returning Open-Meteo data, statistical forecasts, NASA satellite columns, and community sensor locations.</p>
         </div>
-        <div class="api-cards">
-          <div class="api-card">
-            <h3>GET /api/v1/airquality</h3>
-            <p>Query by coordinates or city. Returns current PM2.5, PM10, AQI, temperature, humidity.</p>
-            <code>curl "https://airaware.example/api/v1/airquality?lat=28.61&lon=77.21"</code>
+
+        <div class="api-explorer">
+          <div class="api-endpoints-list" role="group" aria-label="Select API endpoint">
+            <button type="button" class="api-endpoint-btn active" data-endpoint="/api/v1/airquality?city=Delhi">
+              <strong>GET /api/v1/airquality</strong>
+              <span>Air quality, weather &amp; quality score</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/weather?lat=28.61&lon=77.21">
+              <strong>GET /api/v1/weather</strong>
+              <span>Surface weather &amp; solar radiation</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/forecast?lat=28.61&lon=77.21&hours=24">
+              <strong>GET /api/v1/forecast</strong>
+              <span>Hourly PM2.5, PM10 &amp; AQI series</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/predict?lat=28.61&lon=77.21&horizon=24">
+              <strong>GET /api/v1/predict</strong>
+              <span>AI damped-trend forecast &amp; anomalies</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/satellite?lat=28.61&lon=77.21">
+              <strong>GET /api/v1/satellite</strong>
+              <span>AOD 550nm, dust &amp; NASA GIBS layers</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/locations?limit=25">
+              <strong>GET /api/v1/locations</strong>
+              <span>Paginated community &amp; demo nodes</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/compare?cityA=Delhi&cityB=London">
+              <strong>GET /api/v1/compare</strong>
+              <span>Side-by-side regional comparison</span>
+            </button>
+            <button type="button" class="api-endpoint-btn" data-endpoint="/api/v1/metrics">
+              <strong>GET /api/v1/metrics</strong>
+              <span>API usage &amp; latency telemetry</span>
+            </button>
           </div>
-          <div class="api-card">
-            <h3>GET /api/v1/locations</h3>
-            <p>List registered public + community sensor locations with latest readings and quality flags.</p>
-            <code>curl "https://airaware.example/api/v1/locations?limit=50"</code>
-          </div>
-          <div class="api-card">
-            <h3>GET /api/v1/forecast</h3>
-            <p>Hourly forecast for selected pollutants (powered by open models).</p>
-            <code>curl "https://airaware.example/api/v1/forecast?lat=28.61&lon=77.21&hours=48"</code>
+
+          <div class="api-console">
+            <div class="api-console-bar">
+              <code id="api-curl-preview">curl "/api/v1/airquality?city=Delhi"</code>
+              <div class="api-console-actions">
+                <a href="/api/v1/openapi.json" target="_blank" rel="noopener" class="cd-btn-link">OpenAPI 3.0 Spec</a>
+                <button type="button" class="cd-btn-primary" id="run-api-btn">Run Request</button>
+              </div>
+            </div>
+            <pre class="api-response-output" id="api-response-output">Click "Run Request" to inspect the live JSON response from this server.</pre>
           </div>
         </div>
-        <p class="note">This MVP uses client-side Open-Meteo calls. Full Open API will be documented with OpenAPI 3.0 and rate limits in Phase 2.</p>
       </div>
     </section>
 
-    <!-- ABOUT / VISION -->
-    <section class="section about" id="about">
+    <!-- 05 · THE LIGHT REALM & MISSION -->
+    <section class="section light-realm" id="about">
       <div class="cd-container">
-        <div class="section-header">
-          <h2>The AIRAWARE Vision</h2>
+        <div class="light-realm-intro">
+          <span class="light-eyebrow">A DIFFERENT DIMENSION · 05 · THE VISION</span>
+          <h2 class="light-headline">Not everything extraordinary lives in darkness. <em>Some things are born in light.</em></h2>
+          <p class="light-sub">A space dedicated to clarity, scientific truth, and the limitless possibilities of citizen-owned environmental intelligence. <strong>We were never made to fit the sky — we were made to redefine infinity.</strong></p>
+          <a href="#api" class="light-cta">DISCOVER THE VISION &amp; OPEN API ↗</a>
         </div>
+
         <div class="about-grid">
           <div>
-            <h3>Problem</h3>
-            <p>Environmental monitoring infrastructure is expensive and unevenly distributed. Many communities lack reliable local air quality information.</p>
+            <h3>Open Environmental Data</h3>
+            <p>Combining public atmospheric datasets, satellite aerosol columns, and citizen-operated sensors so every community can inspect local air quality.</p>
           </div>
           <div>
-            <h3>Innovation</h3>
-            <p>Open-source platform combining public datasets, affordable sensors, citizen contributions, real-time mapping and AI-powered environmental intelligence.</p>
+            <h3>Scientific Provenance</h3>
+            <p>Every reading carries explicit provenance, calibration status, and confidence scoring. Low-cost sensors and models are never presented as regulatory-grade without validation.</p>
           </div>
           <div>
-            <h3>$0 MVP Strategy</h3>
-            <p>Start with simulated + public data. Build the dashboard and open API first. Integrate ESP32 sensors later. Never treat low-cost sensors as regulatory-grade without validation.</p>
+            <h3>Edge-to-Cloud Architecture</h3>
+            <p>Software-first foundation built with open standards, ready for Phase 2 ESP32 hardware telemetry over MQTT and global community expansion.</p>
           </div>
           <div>
-            <h3>Cloud Dynasty</h3>
-            <p>Designed under the Cloud Dynasty architecture — Eternal Luxury × Celestial Futurism × Architectural Minimalism. Beyond Boundaries. Beyond Time.</p>
+            <h3>Cloud Dynasty Sovereignty</h3>
+            <p>Built on Vision, United by Purpose, Defined by Infinity — Eternal Luxury, Celestial Precision, and Accessible Scientific Intelligence.</p>
           </div>
         </div>
         <blockquote class="manifesto">
-          MAKE ENVIRONMENTAL INTELLIGENCE ACCESSIBLE TO EVERYONE.<br />
-          <span>— AIRAWARE Mission</span>
+          MAKE ENVIRONMENTAL INTELLIGENCE ACCESSIBLE TO EVERYONE.
+          <span>AIRAWARE MISSION · CLOUD DYNASTY — BEYOND BOUNDARIES. BEYOND TIME.</span>
         </blockquote>
       </div>
     </section>
@@ -188,13 +533,13 @@
     <div class="cd-container">
       <div class="footer-brand">
         <span class="footer-logo">CLOUD DYNASTY</span>
-        <p>Beyond Boundaries. Beyond Time.</p>
-        <p class="small">AIRAWARE · Citizen-Owned Open Environmental Intelligence Network</p>
+        <p class="footer-tagline">Beyond Boundaries. Beyond Time. · Built on Vision, United by Purpose, Defined by Infinity.</p>
+        <p class="small">AIRAWARE · Citizen-Owned Open Environmental Intelligence Network · Infinite Possibilities, One Eternal Dynasty.</p>
       </div>
       <div class="footer-meta">
-        <p>Data: Open-Meteo · OpenAQ (future) · Community sensors</p>
-        <p>Scientific note: Low-cost and public sensor data are not automatically regulatory-grade. Always consult official sources for health decisions.</p>
-        <p>© 2026 Cloud Dynasty · AIRAWARE Project · Open Source (planned)</p>
+        <p>Datasets: Open-Meteo Air Quality &amp; Weather · NASA GIBS EOSDIS · AIRAWARE Community Sensors</p>
+        <p>Scientific notice: Model estimates and low-cost particulate sensors are indicative only and not regulatory-grade. Consult official environmental agencies for health-critical decisions.</p>
+        <p>© 2026 Cloud Dynasty × AIRAWARE · Eternal Luxury · Celestial Futurism · Digital Sovereignty</p>
       </div>
     </div>
   </footer>
@@ -202,6 +547,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="js/data.js"></script>
+  <script type="module" src="js/firebase-client.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
